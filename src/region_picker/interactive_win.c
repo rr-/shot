@@ -214,7 +214,7 @@ static int init_window(
     }
 
     SetLayeredWindowAttributes(p->hwnd,  0, 0.5f * 255, LWA_ALPHA);
-    SetWindowLongPtr(p->hwnd, GWLP_USERDATA, (long)p);
+    SetWindowLongPtr(p->hwnd, GWLP_USERDATA, (LONG_PTR)p);
     ShowWindow(p->hwnd, SW_SHOWNORMAL);
     UpdateWindow(p->hwnd);
     return 0;
