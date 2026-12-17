@@ -1,9 +1,9 @@
 name: build
 
 on:
-  # Pull requests run through pull_request, so pushes run only for master.
+  # Pull requests run through pull_request, so pushes run only for main.
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
