@@ -25,7 +25,7 @@ static BOOL CALLBACK callback(
     return TRUE;
 }
 
-MonitorManager *monitor_mgr_create()
+MonitorManager *monitor_mgr_create(void)
 {
     MonitorManager *mgr = malloc(sizeof(MonitorManager));
     mgr->monitor_count = 0;
