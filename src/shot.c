@@ -266,11 +266,12 @@ static char *get_random_name(void)
     strcat(name, "_");
 
     srand(t);
+    size_t length = strlen(name);
     for (int i = 0; i < 3; i++)
     {
-        char random_char = 'a' + rand() % ('z' + 1 - 'a');
-        strncat(name, &random_char, 1);
+        name[length++] = 'a' + rand() % ('z' + 1 - 'a');
     }
+    name[length] = '\0';
 
     strcat(name, ".png");
     return name;
