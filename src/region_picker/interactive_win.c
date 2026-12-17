@@ -216,6 +216,8 @@ static int init_window(
     SetLayeredWindowAttributes(p->hwnd,  0, 0.5f * 255, LWA_ALPHA);
     SetWindowLongPtr(p->hwnd, GWLP_USERDATA, (LONG_PTR)p);
     ShowWindow(p->hwnd, SW_SHOWNORMAL);
+    // Started from a console, shot does not own the foreground.
+    SetForegroundWindow(p->hwnd);
     UpdateWindow(p->hwnd);
     return 0;
 }
