@@ -65,7 +65,7 @@ void ip_update_text(ShotInteractivePicker *ip)
     InvalidateRect(priv->hwnd, &rect, TRUE);
 }
 
-static void draw_text(struct private *p)
+static void draw_text(struct private *p, HDC dc)
 {
     char msg[100];
     sprintf(msg,
@@ -75,11 +75,9 @@ static void draw_text(struct private *p)
 
     RECT rect;
     GetClientRect(p->hwnd, &rect);
-    HDC wdc = GetWindowDC(p->hwnd);
-    SetTextColor(wdc, 0x00000000);
-    SetBkMode(wdc,TRANSPARENT);
-    DrawText(wdc, msg, -1, &rect, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
-    DeleteDC(wdc);
+    SetTextColor(dc, 0x00000000);
+    SetBkMode(dc, TRANSPARENT);
+    DrawText(dc, msg, -1, &rect, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
 }
 
 static LRESULT CALLBACK wnd_proc(
@@ -93,13 +91,22 @@ static LRESULT CALLBACK wnd_proc(
         {
             RECT rect;
             GetClientRect(hwnd, &rect);
-            FillRect((HDC)wparam, &rect, CreateSolidBrush(RGB(255, 200, 0)));
-            break;
+            HBRUSH brush = CreateSolidBrush(RGB(255, 200, 0));
+            FillRect((HDC)wparam, &rect, brush);
+            DeleteObject(brush);
+            return 1;
         }
 
         case WM_PAINT:
-            draw_text(p);
+        {
+            // EndPaint() marks the window as painted; without it, Windows
+            // sends WM_PAINT again at once, and the picker spun a core.
+            PAINTSTRUCT ps;
+            HDC dc = BeginPaint(hwnd, &ps);
+            draw_text(p, dc);
+            EndPaint(hwnd, &ps);
             break;
+        }
 
         case WM_CLOSE:
             DestroyWindow(hwnd);
