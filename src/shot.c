@@ -252,7 +252,7 @@ static struct ShotOptions parse_options(
     return options;
 }
 
-static char *get_random_name()
+static char *get_random_name(void)
 {
     time_t t = time(NULL);
     struct tm *tmp = localtime(&t);

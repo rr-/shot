@@ -5,7 +5,7 @@
 #include <X11/extensions/Xrandr.h>
 #include "monitor_mgr.h"
 
-MonitorManager *monitor_mgr_create()
+MonitorManager *monitor_mgr_create(void)
 {
     Display *display = XOpenDisplay(NULL);
     if (!display)
