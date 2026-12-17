@@ -8,7 +8,7 @@ ShotBitmap *bitmap_create(unsigned int width, unsigned int height)
     ShotBitmap *bitmap = malloc(sizeof(ShotBitmap));
     bitmap->width = width;
     bitmap->height = height;
-    bitmap->pixels = calloc(sizeof(ShotPixel), width * height);
+    bitmap->pixels = calloc((size_t)width * height, sizeof(ShotPixel));
     return bitmap;
 }
 
