@@ -1,0 +1,70 @@
+name: build
+
+on:
+  # Pull requests run through pull_request, so pushes run only for master.
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Install the dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpng-dev libx11-dev libxrandr-dev xvfb
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=${{ matrix.cc }}
+          cmake --build build
+      - name: Take a screenshot
+        run: |
+          xvfb-run -s '-screen 0 800x600x24' sh -c \
+            './build/shot --version && ./build/shot --list &&
+            ./build/shot -o shot.png'
+          file shot.png | grep '800 x 600'
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-libpng
+            mingw-w64-ucrt-x86_64-ninja
+      - name: Build
+        # Linked statically, so shot.exe runs without MSYS2's DLLs.
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_EXE_LINKER_FLAGS=-static
+          cmake --build build
+      - name: Take a screenshot
+        run: |
+          ./build/shot.exe --version | cat
+          ./build/shot.exe --list | cat
+          ./build/shot.exe -o shot.png
+          test -s shot.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shot-windows
+          path: build/shot.exe
