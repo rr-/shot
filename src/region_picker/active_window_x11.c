@@ -11,19 +11,25 @@ int update_region_from_active_window(ShotRegion *region)
     assert(display);
 
     Window root = RootWindow(display, DefaultScreen(display));
-    Window window;
+    Window window = None;
 
     {
         Atom key = XInternAtom(display, "_NET_ACTIVE_WINDOW", False);
         Atom value;
         int format;
         unsigned long extra, n;
-        unsigned char *data;
+        unsigned char *data = NULL;
         XGetWindowProperty(
             display, root, key, 0, ~0, False, AnyPropertyType,
             &value, &format, &n, &extra, &data);
-        if (data)
+        if (data && n > 0 && format == 32)
+        {
             window = *(Window*)data;
+        }
+        if (data)
+        {
+            XFree(data);
+        }
     }
 
     if (window == None)
