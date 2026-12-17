@@ -65,6 +65,10 @@ jobs:
         run: |
           objdump -p build/shot.exe | grep 'DLL Name'
           ! objdump -p build/shot.exe | grep -i 'DLL Name: lib'
+      - name: Check the console subsystem and the manifest
+        run: |
+          objdump -p build/shot.exe | grep -q 'Subsystem.*Windows CUI'
+          grep -q consoleAllocationPolicy build/shot.exe
       - name: Take a screenshot
         run: |
           ./build/shot.exe --version | cat

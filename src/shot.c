@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include "console.h"
 #include "grab.h"
 #include "help.h"
 #include "monitor.h"
@@ -309,6 +310,8 @@ int main(int argc, char **argv)
     int exit_code = 1;
 
     ShotBitmap *bitmap = NULL;
+
+    console_detach_if_own();
 
     MonitorManager *monitor_mgr = monitor_mgr_create();
     if (!monitor_mgr)

@@ -40,8 +40,11 @@ file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/help.h"
 "static const char *help_str = \"${HELP}\";\n"
 "#endif\n")
 
-add_executable(shot WIN32 # disable console window on windows
+# A console program, so that its output reaches the shell that started
+# it; src/shot.manifest keeps Windows from opening a console otherwise.
+add_executable(shot
     src/bitmap.c src/bitmap.h
+    src/console.h src/console_${target}.c
     src/bitmap_${target}.c
     src/grab.h
     src/grab_${target}.c
@@ -67,6 +70,10 @@ add_executable(shot WIN32 # disable console window on windows
 # -------------
 # Build options
 # -------------
+if(WIN32)
+    enable_language(RC)
+    target_sources(shot PRIVATE src/shot.rc)
+endif()
 target_include_directories(shot PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}")
 set_target_properties(shot PROPERTIES
     C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
