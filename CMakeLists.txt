@@ -81,6 +81,10 @@ foreach(FLAG IN ITEMS Wall Wextra pedantic-errors)
         target_compile_options(shot PRIVATE "-${FLAG}")
     endif()
 endforeach()
+option(SHOT_WERROR "Treat compiler warnings as errors" OFF)
+if(SHOT_WERROR)
+    target_compile_options(shot PRIVATE -Werror)
+endif()
 
 # -------------------
 # Linking definitions
