@@ -24,7 +24,7 @@ jobs:
           sudo apt-get install -y libpng-dev libx11-dev libxrandr-dev xvfb
       - name: Build
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSHOT_WERROR=ON \
             -DCMAKE_C_COMPILER=${{ matrix.cc }}
           cmake --build build
       - name: Take a screenshot
@@ -56,7 +56,7 @@ jobs:
         # Linked statically, so shot.exe runs without MSYS2's DLLs.
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_EXE_LINKER_FLAGS=-static
+            -DSHOT_WERROR=ON -DCMAKE_EXE_LINKER_FLAGS=-static
           cmake --build build
       - name: Take a screenshot
         run: |
