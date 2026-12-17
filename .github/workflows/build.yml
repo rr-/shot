@@ -53,11 +53,18 @@ jobs:
             mingw-w64-ucrt-x86_64-libpng
             mingw-w64-ucrt-x86_64-ninja
       - name: Build
-        # Linked statically, so shot.exe runs without MSYS2's DLLs.
+        # Linked statically, so shot.exe runs without MSYS2's DLLs; CMake
+        # would otherwise pick libpng's import library over its static one.
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DSHOT_WERROR=ON -DCMAKE_EXE_LINKER_FLAGS=-static
+            -DSHOT_WERROR=ON -DCMAKE_EXE_LINKER_FLAGS=-static \
+            -DPNG_LIBRARY_RELEASE="$MINGW_PREFIX/lib/libpng.a" \
+            -DZLIB_LIBRARY_RELEASE="$MINGW_PREFIX/lib/libz.a"
           cmake --build build
+      - name: Check that shot.exe needs only Windows' DLLs
+        run: |
+          objdump -p build/shot.exe | grep 'DLL Name'
+          ! objdump -p build/shot.exe | grep -i 'DLL Name: lib'
       - name: Take a screenshot
         run: |
           ./build/shot.exe --version | cat
