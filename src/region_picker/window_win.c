@@ -5,7 +5,8 @@
 
 int update_region_from_window(ShotRegion *region, const long int window_id)
 {
-    HWND hwnd = (HWND)window_id;
+    // Window handles fit in 32 bits, also on 64-bit Windows.
+    HWND hwnd = (HWND)(LONG_PTR)window_id;
     if (!IsWindow(hwnd))
     {
         fprintf(stderr, "Window %ld does not exist?\n", window_id);
