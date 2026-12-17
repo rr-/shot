@@ -1,9 +1,11 @@
 name: build
 
 on:
-  # Pull requests run through pull_request, so pushes run only for main.
+  # Pull requests run through pull_request, so pushes run only for main;
+  # a tag builds the binary its release carries.
   push:
     branches: [main]
+    tags: ['*']
   pull_request:
   workflow_dispatch:
 
@@ -40,6 +42,10 @@ jobs:
       run:
         shell: msys2 {0}
     steps:
+      # Checked out with CRLF, the tree looks changed to MSYS2's git, and
+      # the version shot reports ends in -dirty.
+      - run: git config --global core.autocrlf false
+        shell: pwsh
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
